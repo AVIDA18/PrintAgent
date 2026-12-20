@@ -75,15 +75,22 @@ function directPrintBill() {
 function sendToLocalPrintAgent(agentUrl, printJobId, documentImage) {
     $.ajax({
         url: agentUrl + "?id=" + encodeURIComponent(printJobId),
-        contentType: 'text/plain',
-        data: documentImage,
+        contentType: 'application/json; charset=utf-8',
+        processData: false,
+        data: JSON.stringify({
+            image: documentImage,
+            printSettings: DIRECT_PRINT_SETTINGS
+        }),
         method: 'post',
         timeout: 60000,
         success: function (response) {
             showSuccessMessage(response || "Sent to the local print agent successfully.");
+                document.getElementById("loadingId").style.display = "none";
+
         },
         error: function (error) {
             showErrorMessage("Printing Error ! :: Local print agent failed (" + (error && error.statusText ? error.statusText : error) + ").");
+             document.getElementById("loadingId").style.display = "none";
         }
     });
 }
@@ -1361,145 +1368,7 @@ function MasterTermsFunc(MasterTerms) {
     //criticalPrintPart();
 
     directPrintBill();
-
-    return;
-
-    startPrntNo = 1;
-    if (nullToString($('#title').html()).trim().toUpperCase() == 'TAX INVOICE' & nullTozero(compSettingInfoDataInfo[0]['init_SB_print_cnt']) > 1) {
-        var initPrntNo = nullTozero(compSettingInfoDataInfo[0]['init_SB_print_cnt']);
-        init_Print_Call(initPrntNo);
-    }
-    else {
-        var container = $("#container");
-        html2canvas(container[0], { scale: 2 }).then(function (canvas) {
-
-            //$('#testImgId').attr('src', canvas.toDataURL('image/png', 1));
-            //return;
-
-            if (nullToString($('#title').html()).trim().toUpperCase() != 'TAX INVOICE') {
-                printJS({
-                    printable: [canvas.toDataURL('image/png', 1)],
-                    documentTitle: 'Sales Invoice',
-                    type: 'image',
-                    imageStyle: 'width:100%;margin:0px;',
-                    //header: 'page no -- optional',
-                    maxWidth: 800
-                })
-            }
-            else {
-
-                printJS({
-                    printable: [canvas.toDataURL('image/png', 1)],
-                    documentTitle: 'Sales Invoice',
-                    type: 'image',
-                    imageStyle: 'width:100%;margin:0px;',
-                    //header: 'page no -- optional',
-                    maxWidth: 800
-                })
-
-
-            }
-
-
-
-
-
-            document.getElementById("loadingId").style.display = "none";
-
-
-        });
-    }
-
-
-
-
-
-
-
-
-
-    return;
-
-    //critical
-
-
-    startPrntNo = 1;
-    if (nullToString($('#title').html()).trim().toUpperCase() == 'TAX INVOICE' & nullTozero(compSettingInfoDataInfo[0]['init_SB_print_cnt']) > 1) {
-        var initPrntNo = nullTozero(compSettingInfoDataInfo[0]['init_SB_print_cnt']);
-        init_Print_Call(initPrntNo);
-    }
-    else {
-        var container = $("#container");
-        html2canvas(container[0], { scale: 2 }).then(function (canvas) {
-
-            //$('#testImgId').attr('src', canvas.toDataURL('image/png', 1));
-            //return;
-
-            $.ajax({
-
-                url: Api_rootname + '/api/accounts/getPrint_Id?qr=' + sessionStorage.getItem("hr_info_system_session_PassCode"),
-                method: 'post',
-                success: function (response) {
-
-                    if (nullToString($('#title').html()).trim().toUpperCase() != 'TAX INVOICE') {
-                        printJS({
-                            printable: [canvas.toDataURL('image/png', 1)],
-                            documentTitle: 'Sales Invoice',
-                            type: 'image',
-                            imageStyle: 'width:100%;margin:0px;',
-                            //header: 'page no -- optional',
-                            maxWidth: 800
-                        })
-                    }
-                    else {
-
-
-                        document.getElementById("loadingId").style.display = "block";
-
-                        window.ajax_loading = true;
-
-                        $.ajax({
-
-                            url: 'http://localhost:10089?id=' + response,
-                            headers: { "contentType": 'text/plain', },
-                            data: canvas.toDataURL('image/png', 1),
-                            timeout: '60000',
-                            method: 'post',
-                            success: function (response) {
-
-                                showSuccessMessage(response);
-
-                                document.getElementById("loadingId").style.display = "none";
-                            },
-                            error: function (error) {
-                                console.log(error);
-                                showErrorMessage("Printing Error ! :: " + JSON.stringify(error));
-
-                                document.getElementById("loadingId").style.display = "none";
-                            }
-                        });
-
-
-                    }
-
-
-
-
-
-                },
-                error: function (error) {
-                    console.log(error);
-                    showErrorMessage("Printing Error ! :: " + error);
-                    document.getElementById("loadingId").style.display = "none";
-                }
-            });
-
-            document.getElementById("loadingId").style.display = "none";
-
-
-        });
-    }
-
+    document.getElementById("loadingId").style.display = "none";
 
 
 }
